@@ -12,22 +12,14 @@ data = defaultdict(dict)
 subjects = []
 class database:
     def __init__(self):
-        self.con = pymysql.connect(
-            host='localhost',
-            user='root',
-            password='Root@123',
-            database='school_management_app',
-        )
+        self.con = pymysql.connect(host='localhost',user='root',password='Root@123',database='school_management_app',)
         self.cur=self.con.cursor()
     def ver_log(self, user_id, password):
         self.cur.execute("select password from user_details WHERE user_id = %s",(user_id))
         res=self.cur.fetchone()
         print(res)
         if res[0]==password:
-            self.cur.execute(
-                "select * from user_details WHERE user_id = %s AND password = %s",
-                (user_id, password)
-            )
+            self.cur.execute("select * from user_details WHERE user_id = %s AND password = %s",(user_id, password))
             result = self.cur.fetchone()
             print(result)
             if result is None:
@@ -145,8 +137,6 @@ class database:
             ORDER BY m.term, s.subject_name
         """, (user_id,))
         return self.cur.fetchall()
-
-
     def update_report_marks(self, changes):
         try:
             for mark_id, marks in changes:
@@ -157,7 +147,6 @@ class database:
                 """, (marks, mark_id))
 
             self.con.commit()
-
         except Exception:
             self.con.rollback()
             raise
@@ -446,11 +435,10 @@ class mainmenu:
             ctk.CTkButton(self.inner_ui, text="Report Card", width=butwid, height=butheight, font=font,command= lambda:self.switcheroo(adminteach_report)).grid(row=0, column=0, padx=10, pady=10)
             ctk.CTkButton(self.inner_ui, text="Fees", width=butwid, height=butheight, font=font,command= lambda:self.switcheroo(admin_fees)).grid(row=1, column=0, padx=10, pady=10)
             ctk.CTkButton(self.inner_ui, text="Announcements", width=butwid, height=butheight, font=font,command= lambda:self.switcheroo(announcements)).grid(row=2, column=0, padx=10, pady=10)
-            ctk.CTkButton(self.inner_ui, text="User Details", width=butwid, height=butheight, font=font,command= lambda:self.switcheroo(userdetails)).grid(row=3, column=0, padx=10, pady=10)
-            ctk.CTkButton(self.inner_ui, text="Homework", width=butwid, height=butheight, font=font,command= lambda:self.switcheroo(adminteach_hw)).grid(row=4, column=0, padx=10, pady=10)
-            ctk.CTkButton(self.inner_ui, text="Canteen", width=butwid, height=butheight, font=font,command= lambda:self.switcheroo(admin_canteen)).grid(row=5, column=0, padx=10, pady=10)
-            ctk.CTkButton(self.inner_ui, text="Transport Details", width=butwid, height=butheight, font=font,command=lambda:self.switcheroo(admin_transport)).grid(row=6, column=0, padx=10, pady=10)
-            ctk.CTkButton(self.inner_ui, text="User Manager", width=butwid, height=butheight, font=font,command=lambda:self.switcheroo(user_manager)).grid(row=7, column=0, padx=10, pady=10)
+            ctk.CTkButton(self.inner_ui, text="Homework", width=butwid, height=butheight, font=font,command= lambda:self.switcheroo(adminteach_hw)).grid(row=3, column=0, padx=10, pady=10)
+            ctk.CTkButton(self.inner_ui, text="Canteen", width=butwid, height=butheight, font=font,command= lambda:self.switcheroo(admin_canteen)).grid(row=4, column=0, padx=10, pady=10)
+            ctk.CTkButton(self.inner_ui, text="Transport Details", width=butwid, height=butheight, font=font,command=lambda:self.switcheroo(admin_transport)).grid(row=5, column=0, padx=10, pady=10)
+            ctk.CTkButton(self.inner_ui, text="User Manager", width=butwid, height=butheight, font=font,command=lambda:self.switcheroo(user_manager)).grid(row=6, column=0, padx=10, pady=10)
     def switcheroo(self, xyz): #xyz is holding parameter for the class we will be switching to can be anything provided that thingb is undefined atm.
         for widget in self.root.winfo_children():
             widget.destroy()
@@ -633,14 +621,16 @@ class announcements:
         self.inner_ui.pack()
         bck_but=ctk.CTkButton(self.inner_ui,text="Back",command=self.back_bt).grid(column=0,row=0,columnspan=4)
         if self.session.role=="Student":
-            grade=self.session.grade #needed for passing the argument
-            wow=self.db.get_announcements(grade)#calls the announcement function from database class, grade is the argument required    
+            grade=self.session.grade #needed for passing the argument    
+            wow=self.db.get_announcements(grade)#calls the announcement function from database class, grade is the argument required
             ctk.CTkLabel(self.inner_ui,text="Announcements", font=ctk.CTkFont(family="Segoe UI",size=24)).grid(row=1,column=0,columnspan=4,padx=10,pady=10)
             for k, i in enumerate(wow):#need the row placement to happen at the same time or else we end up with the same mannouncement thus this loop
                 ctk.CTkButton(self.inner_ui, text=str(i[0]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=75,corner_radius=0).grid(row=k+2, column=0, sticky="ew",padx=(15, 0))#k+2 so that we can accomodate latest announcement
                 ctk.CTkButton(self.inner_ui, text=str(i[1]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=450,corner_radius=0).grid(row=k+2, column=1, sticky="ew")#Ok guys so i got a genius idea we make them all buttons and fix their height and with, set hover colour to main color so theres no change and we get everything we wanted
                 ctk.CTkButton(self.inner_ui, text=str(i[2]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=75,corner_radius=0).grid(row=k+2, column=2, sticky="ew")
         if self.session.role=="Teacher":
+           grade=self.session.grade
+           wow=self.db.get_announcements(grade)#calls the announcement function from database class, grade is the argument required
            ctk.CTkLabel(self.inner_ui,text="Enter Title").grid(row=1,column=0)
            self.ti = ctk.CTkEntry(self.inner_ui, placeholder_text="Enter title")
            self.ti.grid(row=2, column=0,padx=5,pady=5)
@@ -651,6 +641,10 @@ class announcements:
            self.ta_gr = ctk.CTkEntry(self.inner_ui, placeholder_text="Enter intended grades")
            self.ta_gr.grid(row=6, column=0,padx=5,pady=5)
            self.ta_gr.bind("<Return>", lambda e: self.new_annoncements())
+           for k, i in enumerate(wow(3)):#need the row placement to happen at the same time or else we end up with the same mannouncement thus this loop
+                ctk.CTkButton(self.inner_ui, text=str(i[0]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=75,corner_radius=0).grid(row=k+5, column=0, sticky="ew",padx=(15, 0))#k+2 so that we can accomodate latest announcement
+                ctk.CTkButton(self.inner_ui, text=str(i[1]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=450,corner_radius=0).grid(row=k+5, column=1, sticky="ew")#Ok guys so i got a genius idea we make them all buttons and fix their height and with, set hover colour to main color so theres no change and we get everything we wanted
+                ctk.CTkButton(self.inner_ui, text=str(i[2]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=75,corner_radius=0).grid(row=k+5, column=2, sticky="ew")
         if self.session.role=="Admin": #SPLIT into two cause there was an error on the studnet side when or was being used.
            ctk.CTkLabel(self.inner_ui,text="Enter Title").grid(row=1,column=0)
            self.ti = ctk.CTkEntry(self.inner_ui, placeholder_text="Enter title")
@@ -728,25 +722,19 @@ class canteen:
         for col_idx, text in enumerate(headers):
             cell = ctk.CTkFrame(self.inner_ui, border_width=1, corner_radius=0)
             cell.grid(row=0, column=col_idx, sticky="nsew", padx=1, pady=1)
-            ctk.CTkLabel(
-                cell, text=text, font=("Roboto", 26, "bold")
-            ).pack(expand=True, padx=15, pady=15)
+            ctk.CTkLabel(cell, text=text, font=("Roboto", 26, "bold")).pack(expand=True, padx=15, pady=15)
         # 2. Populate Day Rows (Rows 1 to 5)
         for row_idx, day in enumerate(days, start=1):
             # Day Name Cell (Column 0)
             day_cell = ctk.CTkFrame(self.inner_ui, border_width=1, corner_radius=0)
             day_cell.grid(row=row_idx, column=0, sticky="nsew", padx=1, pady=1)
-            ctk.CTkLabel(
-                day_cell, text=day, font=("Roboto", 24, "bold")
-            ).pack(expand=True, padx=15, pady=15)
+            ctk.CTkLabel(day_cell, text=day, font=("Roboto", 24, "bold")).pack(expand=True, padx=15, pady=15)
             # Meal Cells (Columns 1 to 3)
             for col_idx, meal in enumerate(meals, start=1):
                 cell_text = menu_grid.get((day, meal), "-")
                 meal_cell = ctk.CTkFrame(self.inner_ui, border_width=1, corner_radius=0)
                 meal_cell.grid(row=row_idx, column=col_idx, sticky="nsew", padx=1, pady=1)
-                ctk.CTkLabel(
-                    meal_cell, text=cell_text, font=("Roboto", 22), justify="center"
-                ).pack(expand=True, padx=15, pady=15)
+                ctk.CTkLabel(meal_cell, text=cell_text, font=("Roboto", 22), justify="center").pack(expand=True, padx=15, pady=15)
         # 3. Equal Column Stretching
         for col in range(4):
             self.inner_ui.grid_columnconfigure(col, weight=1)
@@ -871,10 +859,7 @@ class adminteach_report:
         # Subject rows
         for i, subject in enumerate(subjects):
             row = i + 4
-            ctk.CTkLabel(
-                self.inner_ui,
-                text=subject
-            ).grid(row=row, column=0, padx=10, pady=5)
+            ctk.CTkLabel(self.inner_ui,text=subject).grid(row=row, column=0, padx=10, pady=5)
             for term, column in [("Term1", 1), ("Term2", 2)]:
                 record = data[term].get(subject)
                 if record is None:
@@ -1121,20 +1106,12 @@ class adminteach_hw:
             ctk.CTkLabel(self.inner_ui, text="Content").grid(row=4, column=0, padx=10, pady=5)
             self.cont_entry = ctk.CTkEntry(self.inner_ui, width=200, placeholder_text="Enter content")
             self.cont_entry.grid(row=4, column=1, padx=10, pady=5)
-            ctk.CTkButton(
-                self.inner_ui, text="Post Homework",
-                command=self.post_homework_teacher
-            ).grid(row=5, column=0, columnspan=2, pady=10)
+            ctk.CTkButton(self.inner_ui, text="Post Homework",command=self.post_homework_teacher).grid(row=5, column=0, columnspan=2, pady=10)
         elif self.session.role == "Admin":
             all_grades = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII']
             ctk.CTkLabel(self.inner_ui, text="Grade").grid(row=1, column=0, padx=10, pady=5)
             self.grade_var = ctk.StringVar(value="Select Grade")
-            ctk.CTkOptionMenu(
-                self.inner_ui,
-                values=all_grades,
-                variable=self.grade_var,
-                command=self.on_grade_select_admin
-            ).grid(row=1, column=1, padx=10, pady=5)
+            ctk.CTkOptionMenu(self.inner_ui,values=all_grades,variable=self.grade_var,command=self.on_grade_select_admin).grid(row=1, column=1, padx=10, pady=5)
             ctk.CTkLabel(self.inner_ui, text="Subject").grid(row=2, column=0, padx=10, pady=5)
             self.subject_var = ctk.StringVar(value="Select Grade First")
             self.subject_drop = ctk.CTkOptionMenu(self.inner_ui,values=["Select Grade First"],variable=self.subject_var,command=self.on_subject_select)
@@ -1313,6 +1290,7 @@ class user_manager:
             widget.destroy()
         mainmenu(self.root, self.db, self.session)
 if __name__ == "__main__":   
+    ctk.set_appearance_mode("light")
     root = ctk.CTk()
     ctk.set_widget_scaling(1.3)
     ctk.set_window_scaling(.8)
