@@ -619,7 +619,7 @@ class announcements:
         self.scroll.pack(fill="both", expand=True, padx=10, pady=10)
         self.inner_ui=ctk.CTkFrame(self.scroll)
         self.inner_ui.pack()
-        bck_but=ctk.CTkButton(self.inner_ui,text="Back",command=self.back_bt).grid(column=0,row=0,columnspan=4)
+        bck_but=ctk.CTkButton(self.inner_ui,text="Back",command=self.back_bt).grid(column=1,row=0)
         if self.session.role=="Student":
             grade=self.session.grade #needed for passing the argument    
             wow=self.db.get_announcements(grade)#calls the announcement function from database class, grade is the argument required
@@ -630,32 +630,38 @@ class announcements:
                 ctk.CTkButton(self.inner_ui, text=str(i[2]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=75,corner_radius=0).grid(row=k+2, column=2, sticky="ew")
         if self.session.role=="Teacher":
            grade=self.session.grade
-           wow=self.db.get_announcements(grade)#calls the announcement function from database class, grade is the argument required
-           ctk.CTkLabel(self.inner_ui,text="Enter Title").grid(row=1,column=0)
+           wow=self.db.get_announcementsformain(grade)#calls the announcement function from database class, grade is the argument required
+           ctk.CTkLabel(self.inner_ui,text="Enter Title").grid(row=1,column=0,padx=5,pady=5)
            self.ti = ctk.CTkEntry(self.inner_ui, placeholder_text="Enter title")
            self.ti.grid(row=2, column=0,padx=5,pady=5)
-           ctk.CTkLabel(self.inner_ui,text="Enter Content").grid(row=3,column=0)
+           ctk.CTkLabel(self.inner_ui,text="Enter Content").grid(row=3,column=0,padx=5,pady=5)
            self.co = ctk.CTkEntry(self.inner_ui, placeholder_text="Enter Content")
            self.co.grid(row=4, column=0,padx=5,pady=5)
-           ctk.CTkLabel(self.inner_ui,text="Enter Grades").grid(row=5,column=0)
+           ctk.CTkLabel(self.inner_ui,text="Enter Grades").grid(row=5,column=0,padx=5,pady=5)
            self.ta_gr = ctk.CTkEntry(self.inner_ui, placeholder_text="Enter intended grades")
            self.ta_gr.grid(row=6, column=0,padx=5,pady=5)
            self.ta_gr.bind("<Return>", lambda e: self.new_annoncements())
-           for k, i in enumerate(wow(3)):#need the row placement to happen at the same time or else we end up with the same mannouncement thus this loop
+           for k, i in enumerate(wow):#need the row placement to happen at the same time or else we end up with the same mannouncement thus this loop
                 ctk.CTkButton(self.inner_ui, text=str(i[0]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=75,corner_radius=0).grid(row=k+5, column=0, sticky="ew",padx=(15, 0))#k+2 so that we can accomodate latest announcement
                 ctk.CTkButton(self.inner_ui, text=str(i[1]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=450,corner_radius=0).grid(row=k+5, column=1, sticky="ew")#Ok guys so i got a genius idea we make them all buttons and fix their height and with, set hover colour to main color so theres no change and we get everything we wanted
                 ctk.CTkButton(self.inner_ui, text=str(i[2]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=75,corner_radius=0).grid(row=k+5, column=2, sticky="ew")
         if self.session.role=="Admin": #SPLIT into two cause there was an error on the studnet side when or was being used.
-           ctk.CTkLabel(self.inner_ui,text="Enter Title").grid(row=1,column=0)
+           grade=self.db.get_grades()[0]
+           wow=self.db.get_announcementsformain(grade)
+           ctk.CTkLabel(self.inner_ui,text="Enter Title").grid(row=1,column=1,padx=5,pady=5)
            self.ti = ctk.CTkEntry(self.inner_ui, placeholder_text="Enter title")
-           self.ti.grid(row=2, column=0,padx=5,pady=5)
-           ctk.CTkLabel(self.inner_ui,text="Enter Content").grid(row=3,column=0)
+           self.ti.grid(row=2, column=1,padx=5,pady=5)
+           ctk.CTkLabel(self.inner_ui,text="Enter Content").grid(row=3,column=1,padx=5,pady=5)
            self.co = ctk.CTkEntry(self.inner_ui, placeholder_text="Enter Content")
-           self.co.grid(row=4, column=0,padx=5,pady=5)
-           ctk.CTkLabel(self.inner_ui,text="Enter Grades").grid(row=5,column=0)
+           self.co.grid(row=4, column=1,padx=5,pady=5)
+           ctk.CTkLabel(self.inner_ui,text="Enter Grades").grid(row=5,column=1,padx=5,pady=5)
            self.ta_gr = ctk.CTkEntry(self.inner_ui, placeholder_text="Enter intended grades")
-           self.ta_gr.grid(row=6, column=0,padx=5,pady=5)
+           self.ta_gr.grid(row=6, column=1,padx=5,pady=5)
            self.ta_gr.bind("<Return>", lambda e: self.new_annoncements())
+           for k, i in enumerate(wow):#need the row placement to happen at the same time or else we end up with the same mannouncement thus this loop
+                ctk.CTkButton(self.inner_ui, text=str(i[0]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=75,corner_radius=0).grid(row=k+5, column=0, sticky="ew",padx=(15, 0))#k+2 so that we can accomodate latest announcement
+                ctk.CTkButton(self.inner_ui, text=str(i[1]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=450,corner_radius=0).grid(row=k+5, column=1, sticky="ew")#Ok guys so i got a genius idea we make them all buttons and fix their height and with, set hover colour to main color so theres no change and we get everything we wanted
+                ctk.CTkButton(self.inner_ui, text=str(i[2]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=75,corner_radius=0).grid(row=k+5, column=2, sticky="ew")
     def new_annoncements(self):
         titl = self.ti.get()
         cont = self.co.get()
@@ -1107,6 +1113,11 @@ class adminteach_hw:
             self.cont_entry = ctk.CTkEntry(self.inner_ui, width=200, placeholder_text="Enter content")
             self.cont_entry.grid(row=4, column=1, padx=10, pady=5)
             ctk.CTkButton(self.inner_ui, text="Post Homework",command=self.post_homework_teacher).grid(row=5, column=0, columnspan=2, pady=10)
+            grade=self.session.grades[0]
+            gmhw=self.db.get_mainhw(grade)
+            for k, i in enumerate(gmhw):
+                ctk.CTkButton(self.inner_ui,text=str(i[1]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=450,height=35,corner_radius=0).grid(row=k+5, column=0, sticky="nsew", padx=0, pady=0)
+                ctk.CTkButton(self.inner_ui,text=str(i[2]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=75,height=35,corner_radius=0).grid(row=k+5, column=1, sticky="nsew", padx=0, pady=0)
         elif self.session.role == "Admin":
             all_grades = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII']
             ctk.CTkLabel(self.inner_ui, text="Grade").grid(row=1, column=0, padx=10, pady=5)
@@ -1123,6 +1134,11 @@ class adminteach_hw:
             self.cont_entry = ctk.CTkEntry(self.inner_ui, width=200, placeholder_text="Enter content")
             self.cont_entry.grid(row=4, column=1, padx=10, pady=5)
             ctk.CTkButton(self.inner_ui, text="Post Homework",command=self.post_homework_admin).grid(row=5, column=0, columnspan=2, pady=10)
+            grade=self.db.get_grades()[0]
+            gmhw=self.db.get_mainhw(grade)
+            for k, i in enumerate(gmhw):
+                ctk.CTkButton(self.inner_ui,text=str(i[1]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=450,height=35,corner_radius=0).grid(row=k+5, column=0, sticky="nsew", padx=0, pady=0)
+                ctk.CTkButton(self.inner_ui,text=str(i[2]),text_color="#1F2937",fg_color="#FFFFFF",border_width=1,border_color="black",hover_color="#FFFFFF",width=75,height=35,corner_radius=0).grid(row=k+5, column=1, sticky="nsew", padx=0, pady=0)
     def on_grade_select_admin(self, grade):
         subjects = self.db.get_subjects_for_grade(grade)
         self.subject_map = {name: sid for sid, name in subjects}
